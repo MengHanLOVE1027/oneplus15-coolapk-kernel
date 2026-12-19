@@ -1,0 +1,6 @@
+work/
+build-output/
+stock-*/
+*.tar.gz
+__pycache__/
+*.pyc

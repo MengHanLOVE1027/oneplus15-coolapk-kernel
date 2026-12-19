@@ -1,0 +1,113 @@
+{
+  "kernel_release": "6.12.92-CoolApk@梦涵LOVE",
+  "kernel_banner": "Linux version 6.12.92-CoolApk@梦涵LOVE (kleaf@build-host) (Android (12833971, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Sat Dec 19 13:17:56 CST 2026\n",
+  "build_timestamp": "Sat Dec 19 13:17:56 CST 2026",
+  "build_timezone": "CST (UTC+8, Asia/Shanghai)",
+  "build_epoch": 1797657476,
+  "build_log": "/root/op15/out/build32.log",
+  "build_exit_code": 0,
+  "build_elapsed_seconds": 58.392,
+  "kernel_source_branch": "android16-6.12-2026-09",
+  "kernel_source_commit": "a4392e36287166530c5fd821f18ef97801a7799c",
+  "sublevel": 92,
+  "kmi_generation": 6,
+  "boot_sha256": "d4010838d7df2014e220e76746180a68456ac137d899c01aee5c9a78bc630b37",
+  "boot_bytes": 100663296,
+  "image_sha256": "b0b22fd43af332f50a23ea94a736e709bc6c329629a5cbf411475d4a4faf7762",
+  "image_bytes": 43383296,
+  "config_sha256": "81c9e55c5293bd03e2beb26966b2e5fbc7637b939466f98faff1a986eb17a2b2",
+  "pre_flash_boot_backup": "/mnt/c/Users/HeYuHan/DoubaoWork/chats/2026-12-18/new-chat/boot_backup_before_flash_v7_2026-12-19/boot_a_v6_current_before_v7.img",
+  "pre_flash_boot_sha256": "ae3d58d5ba29a5f457f1bc70f5eca6c7739dcdcc1540ff031e780bf2ead334ec",
+  "stock_boot_backup": "/mnt/c/Users/HeYuHan/DoubaoWork/chats/2026-12-18/new-chat/boot_backup_2026-12-18/boot_a.img",
+  "stock_boot_sha256": "b2db2379e0ee57ec01e5980a59119fb523004ddf9fac9e3622d01f7f9981257b",
+  "avb": {
+    "algorithm": "SHA256_RSA4096",
+    "salt": "d582275dc72845b151371ec596e6345d",
+    "flags": 0,
+    "rollback_index": 0,
+    "rollback_index_location": 0,
+    "properties": {
+      "com.android.build.boot.os_version": "16",
+      "com.android.build.boot.fingerprint": "qti/canoe/canoe:16/BP2A.250605.015/1795549749617:user/release-keys",
+      "com.android.build.boot.security_patch": "2026-12-01"
+    },
+    "signer": "development/test key, not OEM key (same as v6)",
+    "verify": "PASS"
+  },
+  "kmi_symbol_list_violations_bytes": 0,
+  "stock_module_crc": {
+    "records_match": 55542,
+    "records_mismatch": 0,
+    "unique_match": 4570,
+    "unique_mismatch": 0,
+    "modules_mismatched": 0
+  },
+  "config": {
+    "KSU": "y (KernelSU v3.3.2 / 32767)",
+    "KSU_SUSFS": "y (SUSFS v2.4.0)",
+    "SYSVIPC": "y",
+    "POSIX_MQUEUE": "y",
+    "USER_NS": "y",
+    "PID_NS": "y",
+    "UTS_NS": "y",
+    "IPC_NS": "y",
+    "NET_NS": "y",
+    "DEVTMPFS": "y",
+    "CGROUP_PIDS": "y",
+    "DEFAULT_TCP_CONG": "bbr",
+    "TCP_CONG_BBR": "y",
+    "NET_SCH_FQ": "y",
+    "ZRAM": "m",
+    "ZRAM_DEF_COMP": "lz4",
+    "ZRAM_BACKEND_LZ4": "y"
+  },
+  "v7_fix": {
+    "summary": "恢复 6.12.69 的 post_alloc_hook() 引用计数语义：post_alloc_hook() 内调用 set_page_refcounted(page)，并移除 6.12.92 在 prep_new_page()/split_free_pages()/mark_allocated_noprof()/compaction_alloc_noprof() 中新增的重复调用。",
+    "files": [
+      "mm/page_alloc.c",
+      "mm/compaction.c"
+    ],
+    "patch": "post_alloc_hook_refcount_fix.patch",
+    "reason": "6.12.92 把 set_page_refcounted() 从 post_alloc_hook() 移出；原厂 oplus_bsp_uxmem_opt.ko 和 zram.ko 通过 post_alloc_hook_dup 直接调用该函数绕过 prep_new_page()，导致返回给核心分配路径的页面 refcount=0，加入 LRU 批处理后触发 BUG: Bad page state 并自动重启。"
+  },
+  "v6_failure_evidence": {
+    "bad_page_state_count": 120,
+    "bursts": [
+      {
+        "burst": 1,
+        "count": 60,
+        "dmesg_time_range_s": [
+          46.45725,
+          46.47889
+        ],
+        "reboot_after_s": 67
+      },
+      {
+        "burst": 2,
+        "count": 60,
+        "dmesg_time_range_s": [
+          1452.707703,
+          1452.729782
+        ],
+        "reboot_after_s": 21
+      }
+    ],
+    "signature": "refcount:0 mapcount:1 mapping:NULL（匿名页）；refcount:0 mapping non-NULL（page cache）；触发栈 folio_add_lru_vma / lru_add_drain / f2fs"
+  },
+  "notes": [
+    "v7 在保留 v6 全部配置与特性（KernelSU v3.3.2 (32767)、SUSFS v2.4.0、DroidSpaces 配置、KMI6 KABI-safe CGROUP_PIDS、BBR、LZ4、sched_assist 修复、midas ghost、CVE-2026-143528/143568 回移）的基础上，仅修改引用计数恢复逻辑。",
+    "v7 kernel.config 与 v6 完全一致（diff -q 无差异）。",
+    "build32 的 bazel KMI violations 输出为 0 字节；原厂 1069 个模块的 55542 条符号 CRC 无 mismatch。",
+    "AVB verify PASS；解包 boot.img 得到的 kernel SHA256 与 Image 一致（b0b22fd4...）。",
+    "v7 尚未刷入；刷入前需用户确认。手机当前可开机 v6 boot 已备份为 boot_backup_before_flash_v7_2026-12-19/boot_a_v6_current_before_v7.img。"
+  ],
+  "flashed": true,
+  "anykernel3_zip": {
+    "filename": "AK3_OnePlus15_6.12.92_CoolApk_2026-12-19_v7_refcountfix.zip",
+    "sha256": "78c95f2e33f03f8a41b74c113044a471bb5d155075505d75c8ef0d2201946c19",
+    "bytes": 19301106
+  },
+  "flashed_to": "boot_a via fastboot (serial 3B15B501QG800000)",
+  "flash_verified": true,
+  "flash_note": "已刷入 boot_a，重启后 ADB 19s 上线；/proc/version 显示 6.12.92-CoolApk@梦涵LOVE #1 SMP PREEMPT Sat Dec 19 13:17:56 CST 2026；id 为 uid=0 context=u:r:ksu:s0；当前槽 _a。"
+}
